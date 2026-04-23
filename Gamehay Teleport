@@ -1,0 +1,87 @@
+--// GAMEVUI Script (Xeno Compatible)
+--// GUI + Save Position + Teleport + Reset + Notification
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+-- Saved Position
+local savedPosition = nil
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+ScreenGui.Name = "GAMEVUI_GUI"
+
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 250, 0, 150)
+Frame.Position = UDim2.new(0.5, -125, 0.5, -75)
+Frame.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+Frame.Active = true
+Frame.Draggable = true
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Text = "Script GAMEVUI 🐧☝"
+Title.BackgroundTransparency = 1
+Title.TextScaled = true
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- Button Creator
+local function createButton(text, yPos)
+    local btn = Instance.new("TextButton")
+    btn.Parent = Frame
+    btn.Size = UDim2.new(0.9, 0, 0, 30)
+    btn.Position = UDim2.new(0.05, 0, 0, yPos)
+    btn.Text = text
+    btn.TextScaled = true
+    btn.BackgroundColor3 = Color3.fromRGB(255,255,255)
+    return btn
+end
+
+local SaveBtn = createButton("Lưu vị trí", 40)
+local TeleportBtn = createButton("Dịch chuyển", 75)
+local ResetBtn = createButton("Reset vị trí", 110)
+
+-- Notification
+local function notify(text)
+    local notif = Instance.new("TextLabel")
+    notif.Parent = ScreenGui
+    notif.Size = UDim2.new(0, 200, 0, 40)
+    notif.Position = UDim2.new(1, -210, 1, -60)
+    notif.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    notif.TextColor3 = Color3.fromRGB(255,255,255)
+    notif.TextScaled = true
+    notif.Text = text
+    
+    task.delay(4, function()
+        notif:Destroy()
+    end)
+end
+
+-- Functions
+SaveBtn.MouseButton1Click:Connect(function()
+    character = player.Character or player.CharacterAdded:Wait()
+    hrp = character:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        savedPosition = hrp.CFrame
+        notify("Đã lưu vị trí!")
+    end
+end)
+
+TeleportBtn.MouseButton1Click:Connect(function()
+    character = player.Character or player.CharacterAdded:Wait()
+    hrp = character:FindFirstChild("HumanoidRootPart")
+    if savedPosition and hrp then
+        hrp.CFrame = savedPosition
+    else
+        notify("Vui lòng lưu vị trí")
+    end
+end)
+
+ResetBtn.MouseButton1Click:Connect(function()
+    savedPosition = nil
+    notify("Đã reset vị trí!")
+end)
